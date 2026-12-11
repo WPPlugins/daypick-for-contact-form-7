@@ -127,6 +127,28 @@ form.tag-generator-panel[data-version="2"] .daypick-taggen .daypick-fields label
 	flex: 0 0 auto;
 }
 
+/* --- Weekday checkboxes (Disabled days) --- */
+form.tag-generator-panel[data-version="2"] .daypick-taggen .daypick-fields .daypick-sublabel {
+	display: block;
+	margin: 12px 0 0;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	color: #1d2327;
+}
+
+form.tag-generator-panel[data-version="2"] .daypick-taggen .daypick-fields .daypick-weekdays {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px 10px;
+	margin: 0 0 12px;
+}
+
+form.tag-generator-panel[data-version="2"] .daypick-taggen .daypick-fields .daypick-weekdays label.daypick-check {
+	margin: 6px 0 0;
+	gap: 5px;
+}
+
 /* --- Date range: Min ⇔ Max --- */
 form.tag-generator-panel[data-version="2"] .daypick-taggen .daypick-fields .daypick-range {
 	display: flex;

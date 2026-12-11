@@ -20,12 +20,25 @@ final class DayPick_Validation {
 	 */
 	public static function validate( $result, $tag ) {
 		// CF7 form submission is public; there is no nonce/capability context.
-		// The value is only validated against a pattern, never used raw.
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$value = isset( $_POST[ $tag->name ] ) && is_string( $_POST[ $tag->name ] )
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing
-			? trim( sanitize_text_field( wp_unslash( $_POST[ $tag->name ] ) ) )
-			: '';
+		// The raw value is only compared and matched against a pattern, never output or stored here.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$raw = isset( $_POST[ $tag->name ] ) ? wp_unslash( $_POST[ $tag->name ] ) : '';
+
+		// Contact Form 7 stores and mails the posted value itself, not the one checked here.
+		// So an array (name[]=...) or a value that sanitizing would alter (tags, %0a, ...)
+		// must be rejected instead of being cleaned up and validated as something else.
+		if ( ! is_string( $raw ) ) {
+			$result->invalidate( $tag, wpcf7_get_message( 'daypick_invalid_format' ) );
+			return $result;
+		}
+
+		$raw   = trim( $raw );
+		$value = trim( sanitize_text_field( $raw ) );
+
+		if ( $value !== $raw ) {
+			$result->invalidate( $tag, wpcf7_get_message( 'daypick_invalid_format' ) );
+			return $result;
+		}
 
 		if ( '' === $value ) {
 			if ( $tag->is_required() ) {
@@ -67,7 +80,7 @@ final class DayPick_Validation {
 				return $result;
 			}
 
-			if ( ! empty( $config['disable'] ) && self::is_disabled_date( $date_part, $config['disable'] ) ) {
+			if ( self::is_disabled_date( $date_part, $config['disable'] ?? [], $config['disableDays'] ?? [] ) ) {
 				$result->invalidate( $tag, wpcf7_get_message( 'daypick_date_disabled' ) );
 				return $result;
 			}
@@ -95,14 +108,23 @@ final class DayPick_Validation {
 		return $result;
 	}
 
-	private static function is_disabled_date( string $date, array $disable ): bool {
+	/**
+	 * @param string   $date    Y-m-d.
+	 * @param string[] $disable 'weekends' and/or Y-m-d dates.
+	 * @param int[]    $days    Disabled weekdays (0=Sunday … 6=Saturday).
+	 */
+	private static function is_disabled_date( string $date, array $disable, array $days ): bool {
 		if ( in_array( $date, $disable, true ) ) {
 			return true;
 		}
 
 		if ( in_array( 'weekends', $disable, true ) ) {
+			$days = array_merge( $days, [ 0, 6 ] );
+		}
+
+		if ( $days ) {
 			$dt = DateTimeImmutable::createFromFormat( '!Y-m-d', $date, wp_timezone() );
-			if ( $dt && in_array( (int) $dt->format( 'w' ), [ 0, 6 ], true ) ) {
+			if ( $dt && in_array( (int) $dt->format( 'w' ), $days, true ) ) {
 				return true;
 			}
 		}

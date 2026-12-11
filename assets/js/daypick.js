@@ -74,15 +74,24 @@
 			}
 		};
 
-		if ( cfg.disable && cfg.disable.length ) {
-			opts.disable = cfg.disable.map( function ( rule ) {
-				if ( 'weekends' === rule ) {
-					return function ( date ) {
-						return 0 === date.getDay() || 6 === date.getDay();
-					};
-				}
-				return rule;
+		var disable = ( cfg.disable || [] ).map( function ( rule ) {
+			if ( 'weekends' === rule ) {
+				return function ( date ) {
+					return 0 === date.getDay() || 6 === date.getDay();
+				};
+			}
+			return rule;
+		} );
+
+		// Individual weekdays (0=Sunday … 6=Saturday), e.g. disable:mon|wed.
+		if ( cfg.disableDays && cfg.disableDays.length ) {
+			disable.push( function ( date ) {
+				return -1 !== cfg.disableDays.indexOf( date.getDay() );
 			} );
+		}
+
+		if ( disable.length ) {
+			opts.disable = disable;
 		}
 
 		return opts;

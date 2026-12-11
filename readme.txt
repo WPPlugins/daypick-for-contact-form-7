@@ -2,10 +2,10 @@
 Contributors:      wolinka
 Tags:              contact form 7, date picker, time picker, datetime, booking
 Requires at least: 6.0
-Tested up to:      7.0
+Tested up to:      7.2
 Requires PHP:      7.4
 Requires Plugins:  contact-form-7
-Stable tag:        1.0.1
+Stable tag:        1.1.0
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,7 +39,8 @@ Available options:
 * `max:+90d`, `max:2026-09-30` – latest selectable date
 * `hours:09:00-18:00` – allowed time range
 * `step:30` – minute increment
-* `disable:weekends`, `disable:2026-07-15,2026-07-16` – disabled days (can be combined)
+* `disable:weekends`, `disable:2026-07-15|2026-07-16` – disabled days (can be combined)
+* `disable:mon|wed` or `disable:1|3` – disabled weekdays, by name (`mon` `tue` `wed` `thu` `fri` `sat` `sun`) or number (1 = Monday … 6 = Saturday; Sunday is 0 or 7)
 * `firstday:1` – first day of week (0 = Sunday, 1 = Monday; default: site setting)
 * `format:d.m.Y` – display format (PHP date tokens; use `_` for a space, e.g. `format:d.m.Y_H:i`)
 * `"Select a date" placeholder` – show the quoted text as the field placeholder; without `placeholder` the same text becomes a pre-filled default value
@@ -90,6 +91,11 @@ Yes. In the tag generator, fill in **Default value** and tick *Use this text as 
 
 == Changelog ==
 
+= 1.1.0 =
+* New: disable individual weekdays with `disable:mon|wed` (or by number, `disable:1|3`), also available as checkboxes in the tag generator. Enforced on the server like every other rule.
+* Fixed: several disabled dates in one option are now separated with `|` (`disable:2026-07-15|2026-07-16`). Contact Form 7 does not accept commas inside a form-tag, so the previously documented comma syntax left the tag unrendered.
+* Security: server-side validation of an optional field could be skipped by posting the value as an array or with stripped characters, letting a disabled date or arbitrary text through. Such values are now rejected.
+
 = 1.0.1 =
 * Updated the plugin display name.
 
@@ -97,6 +103,9 @@ Yes. In the tag generator, fill in **Default value** and tick *Use this text as 
 * Initial release: date, time and datetime modes; min/max limits; disabled weekends/dates; hour range and minute step; automatic locale; visual tag generator; server-side validation; ISO submission values.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds the option to disable individual weekdays (e.g. `disable:mon|wed`).
 
 = 1.0.0 =
 Initial release.

@@ -38,7 +38,8 @@ Add a tag to your form, either with the **DayPick** button in the form editor or
 | `max:+90d`, `max:2026-09-30` | Latest selectable date |
 | `hours:09:00-18:00` | Allowed time range |
 | `step:30` | Minute increment (1–60) |
-| `disable:weekends`, `disable:2026-07-15,2026-07-16` | Disabled days (can be combined) |
+| `disable:weekends`, `disable:2026-07-15\|2026-07-16` | Disabled days (can be combined; separate several with `\|`) |
+| `disable:mon\|wed`, `disable:1\|3` | Disabled weekdays, by name (`mon` `tue` `wed` `thu` `fri` `sat` `sun`) or number (1 = Monday … 6 = Saturday; Sunday is 0 or 7) |
 | `firstday:1` | First day of week (0 = Sunday, 1 = Monday; default: site setting) |
 | `format:d.m.Y` | Display format (PHP date tokens; use `_` for a space, e.g. `format:d.m.Y_H:i`) |
 | `"Select a date" placeholder` | Shows the quoted text as the field placeholder; without `placeholder` the same text becomes a pre-filled default value |

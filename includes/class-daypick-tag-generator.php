@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
  * Adds a "DayPick" tag generator panel to the CF7 form editor (v2 API, CF7 5.9+).
  * The panel HTML works with CF7's own composer JS:
  *   data-tag-part="option" + data-tag-option="min:" → value is appended as "min:...",
- *   for checkboxes, data-tag-option is the fixed option name (e.g. "disable:weekends").
+ *   for checkboxes, data-tag-option is the fixed option name (e.g. "disable:weekends", "disable:mon").
  */
 final class DayPick_Tag_Generator {
 
@@ -124,9 +124,25 @@ final class DayPick_Tag_Generator {
 			<input type="checkbox" data-tag-part="option" data-tag-option="disable:weekends" />
 			<?php echo esc_html__( 'Disable weekends', 'daypick-for-contact-form-7' ); ?>
 		</label>
+		<span class="daypick-sublabel"><?php echo esc_html__( 'Disable specific weekdays', 'daypick-for-contact-form-7' ); ?></span>
+		<div class="daypick-weekdays">
+			<?php
+			global $wp_locale;
+			// Listed from the site's "week starts on" day; names come from WordPress core translations.
+			$daypick_start = (int) get_option( 'start_of_week', 1 );
+			$daypick_days  = array_keys( DayPick_Form_Tag::WEEKDAYS );
+			for ( $daypick_i = 0; $daypick_i < 7; $daypick_i++ ) :
+				$daypick_w = ( $daypick_start + $daypick_i ) % 7;
+				?>
+			<label class="daypick-check">
+				<input type="checkbox" data-tag-part="option" data-tag-option="disable:<?php echo esc_attr( $daypick_days[ $daypick_w ] ); ?>" />
+				<?php echo esc_html( $wp_locale->get_weekday_abbrev( $wp_locale->get_weekday( $daypick_w ) ) ); ?>
+			</label>
+			<?php endfor; ?>
+		</div>
 		<label>
-			<?php echo esc_html__( 'Disable specific dates (comma separated)', 'daypick-for-contact-form-7' ); ?>
-			<input type="text" data-tag-part="option" data-tag-option="disable:" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}(,[0-9]{4}-[0-9]{2}-[0-9]{2})*" placeholder="2026-07-15,2026-07-16" />
+			<?php echo esc_html__( 'Disable specific dates (separated by |)', 'daypick-for-contact-form-7' ); ?>
+			<input type="text" data-tag-part="option" data-tag-option="disable:" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}(\|[0-9]{4}-[0-9]{2}-[0-9]{2})*" placeholder="2026-07-15|2026-07-16" />
 		</label>
 	</fieldset>
 

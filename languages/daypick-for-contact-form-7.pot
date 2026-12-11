@@ -155,7 +155,11 @@ msgid "Disable weekends"
 msgstr ""
 
 #: includes/class-daypick-tag-generator.php
-msgid "Disable specific dates (comma separated)"
+msgid "Disable specific weekdays"
+msgstr ""
+
+#: includes/class-daypick-tag-generator.php
+msgid "Disable specific dates (separated by |)"
 msgstr ""
 
 #: includes/class-daypick-tag-generator.php

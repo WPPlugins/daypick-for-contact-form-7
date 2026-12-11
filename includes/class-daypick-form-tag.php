@@ -10,7 +10,8 @@ defined( 'ABSPATH' ) || exit;
  *   max:today | max:2026-09-30 | max:+90d
  *   hours:09:00-18:00
  *   step:30                   (minute step, 1-60)
- *   disable:weekends | disable:2026-07-15,2026-07-16
+ *   disable:weekends, disable:2026-07-15|2026-07-16
+ *   disable:mon|wed, disable:1|3       (weekdays; 1=Monday … 6=Saturday, Sunday = 0 or 7)
  *   firstday:1                (0=Sunday, 1=Monday)
  *   format:d.m.Y              (displayed format; the form always submits ISO)
  */
@@ -117,8 +118,11 @@ final class DayPick_Form_Tag {
 			}
 
 			$disable = self::parse_disable( (array) $tag->get_option( 'disable' ) );
-			if ( $disable ) {
-				$config['disable'] = $disable;
+			if ( $disable['rules'] ) {
+				$config['disable'] = $disable['rules'];
+			}
+			if ( $disable['days'] ) {
+				$config['disableDays'] = $disable['days'];
 			}
 		}
 
@@ -182,18 +186,41 @@ final class DayPick_Form_Tag {
 	}
 
 	/**
-	 * Normalizes the disable options: ['weekends', 'YYYY-MM-DD', ...]
-	 * Multiple disable: options and comma-separated lists are supported.
+	 * Weekday tokens accepted by disable:, mapped to PHP date( 'w' ) / JS getDay() numbers.
+	 */
+	const WEEKDAYS = [
+		'sun' => 0,
+		'mon' => 1,
+		'tue' => 2,
+		'wed' => 3,
+		'thu' => 4,
+		'fri' => 5,
+		'sat' => 6,
+	];
+
+	/**
+	 * Normalizes the disable options into two lists:
+	 *   'rules' => ['weekends', 'YYYY-MM-DD', ...]
+	 *   'days'  => [0-6, ...] individual weekdays (0=Sunday), given as mon/tue/... or 0-7.
+	 * Multiple disable: options and |-separated lists are supported. Contact Form 7 does not
+	 * allow commas inside a form-tag, so "|" is the list separator (commas are still split
+	 * here in case a filter supplies them).
 	 */
 	private static function parse_disable( array $options ): array {
-		$out = [];
+		$out  = [];
+		$days = [];
 
 		foreach ( $options as $option ) {
-			foreach ( explode( ',', (string) $option ) as $item ) {
-				$item = trim( $item );
+			foreach ( preg_split( '/[|,]/', (string) $option ) as $item ) {
+				$item = strtolower( trim( $item ) );
 
 				if ( 'weekends' === $item ) {
 					$out[] = 'weekends';
+				} elseif ( isset( self::WEEKDAYS[ $item ] ) ) {
+					$days[] = self::WEEKDAYS[ $item ];
+				} elseif ( preg_match( '/^[0-7]$/', $item ) ) {
+					// 1-6 = Monday-Saturday; Sunday is 0 (JS/PHP convention) or 7 (ISO 8601).
+					$days[] = (int) $item % 7;
 				} elseif ( preg_match( '/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/', $item, $m )
 					&& checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
 					$out[] = $item;
@@ -201,7 +228,13 @@ final class DayPick_Form_Tag {
 			}
 		}
 
-		return array_values( array_unique( $out ) );
+		$days = array_values( array_unique( $days ) );
+		sort( $days );
+
+		return [
+			'rules' => array_values( array_unique( $out ) ),
+			'days'  => $days,
+		];
 	}
 
 	/**
